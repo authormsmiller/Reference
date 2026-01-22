@@ -1,0 +1,49 @@
+# Orders API Reference
+
+## Create a New Order
+`POST /v1/orders`
+
+This endpoint initiates the order fulfillment process. It is an **asynchronous operation**; the system validates the request and queues it for processing.
+
+---
+
+### Request Headers
+| Header | Value | Description |
+| :--- | :--- | :--- |
+| `Authorization` | `Bearer <token>` | Required. Your API access token. |
+| `Content-Type` | `application/json` | Required. |
+| `Idempotency-Key` | `string` | Recommended. A unique string to prevent duplicate processing. |
+
+---
+
+### Request Body (JSON)
+
+| Field | Type | Required | Description | Constraints
+| :--- | :--- | :--- | :--- |
+| `customer_id` | `string` | **Yes** | The unique identifier for the customer account. | None |
+| `items` | `array` | **Yes** | A collection of items to be ordered. | See below |
+| `items[].service_id` | `string` | **Yes** | The product Service ID for the product. | Expected string is 12 alphanumeric characters|
+| `items[].quantity` | `integer` | **Yes** | The quantity of items, each service_id must have a quantity value | Minimum: 1, Maximum: 99. | 
+
+---
+
+### Example Request
+
+
+```bash
+curl --request POST \
+  --url '[https://api.platform.com/v1/orders](https://api.platform.com/v1/orders)' \
+  --header 'Authorization: Bearer YOUR_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "customer_id": "cust_4455",
+    "items": [
+      {
+        "service_id": "IFL-900-X",
+        "quantity": 2
+      }
+      {
+        "service_id": "JTQ-455-J",
+        "quantity": 6
+    ]
+  }'
